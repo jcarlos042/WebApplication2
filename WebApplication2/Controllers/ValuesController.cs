@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-
+using WebApplication2.Models;
+using WebApplication2.Repositories;
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
 namespace WebApplication2.Controllers
@@ -8,26 +9,35 @@ namespace WebApplication2.Controllers
     [ApiController]
     public class ValuesController : ControllerBase
     {
-        // GET: api/<ValuesController>
-        [HttpGet]
-        public IEnumerable<string> Get()
+
+        private readonly ValueRepositorie valueRepositorie;
+
+        public ValuesController(ValueRepositorie valueRepositories) 
         {
-            return new string[] { "value1", "value2" };
+            valueRepositorie = valueRepositories;
         }
 
-        // GET api/<ValuesController>/5
-        [HttpGet("{id}")]
-        public string Get(int id)
+        // GET: api/<ValuesController>
+        [HttpGet]
+        public IActionResult Get(int id)
         {
-            return "value";
+            var item = valueRepositorie.Get(id);
+            if (item == null)
+                return NotFound();
+            return Ok(item);
         }
 
         // POST api/<ValuesController>
         [HttpPost]
-        public void Post([FromBody] string value)
+        public ActionResult Create([FromBody] Values item)
         {
-        }
+            if (item == null)
+                return BadRequest();
 
+            var createdItem = valueRepositorie.Create(item);
+            return CreatedAtAction(nameof(Get), new { id = createdItem.ID }, createdItem);
+        }
+          
         // PUT api/<ValuesController>/5
         [HttpPut("{id}")]
         public void Put(int id, [FromBody] string value)
