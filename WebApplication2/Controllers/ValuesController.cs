@@ -38,16 +38,12 @@ namespace WebApplication2.Controllers
             return CreatedAtAction(nameof(Get), new { id = createdItem.ID }, createdItem);
         }
           
-        // PUT api/<ValuesController>/5
-        [HttpPut("{id}")]
-        public void Put(int id, [FromBody] string value)
-        {
-        }
 
         // DELETE api/<ValuesController>/5
         [HttpDelete("{id}")]
-        public void Delete(int id)
+        public ActionResult Delete(int id)
         {
+            return valueRepositorie.Delete(id) ? NoContent() : NotFound();
         }
     }
 }
